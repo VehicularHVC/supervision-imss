@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#084298">
+<title>Supervisión en Sitio · IMSS</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:#F1F3F5;color:#1A1A1A;-webkit-font-smoothing:antialiased;}
+  .app{max-width:520px;margin:0 auto;min-height:100vh;background:#FFFFFF;}
+  .hdr{background:linear-gradient(135deg,#0D6EFD 0%,#084298 100%);color:#fff;padding:18px 18px 14px;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+  .hdr-row{display:flex;align-items:center;gap:12px;}
+  .hdr-icon{width:40px;height:40px;background:rgba(255,255,255,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .hdr-icon svg{width:24px;height:24px;stroke:#fff;}
+  .hdr h1{margin:0;font-size:18px;font-weight:600;line-height:1.2;letter-spacing:0.1px;}
+  .hdr .sub{font-size:12.5px;opacity:0.9;margin-top:2px;}
+  .unit-banner{background:#E6F1FB;padding:12px 16px;border-bottom:1px solid #B6D4FE;display:flex;align-items:flex-start;gap:10px;}
+  .unit-banner svg{width:18px;height:18px;stroke:#0C447C;flex-shrink:0;margin-top:1px;}
+  .unit-banner .ub-body{flex:1;font-size:12.5px;color:#0C447C;line-height:1.4;}
+  .unit-banner .ub-name{font-weight:600;}
+  .progress-bar{display:flex;gap:4px;padding:12px 18px 0;}
+  .progress-bar .pb{flex:1;height:4px;background:#DEE2E6;border-radius:2px;transition:background 0.3s;}
+  .progress-bar .pb.done{background:#0F6E56;}
+  .progress-bar .pb.active{background:#084298;}
+  .body{padding:14px 18px 18px;}
+  .step-num{font-size:11px;color:#6C757D;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px;font-weight:600;}
+  .step-title{font-size:18px;color:#212529;font-weight:600;margin-bottom:16px;line-height:1.25;}
+  .field{margin-bottom:16px;}
+  .field label.q{display:block;font-size:14px;color:#212529;margin-bottom:6px;font-weight:500;line-height:1.35;}
+  .req{color:#DC3545;}
+  .field input[type="text"],.field input[type="tel"],.field textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid #CED4DA;border-radius:8px;background:#fff;color:#1A1A1A;font-family:inherit;transition:border-color 0.15s,box-shadow 0.15s;}
+  .field input:focus,.field textarea:focus{outline:none;border-color:#0D6EFD;box-shadow:0 0 0 3px rgba(13,110,253,0.15);}
+  .field textarea{min-height:70px;resize:vertical;line-height:1.4;}
+  .pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .pills.three{grid-template-columns:1fr 1fr 1fr;}
+  .pills.four{grid-template-columns:1fr 1fr;}
+  .pill{padding:11px 6px;border:1px solid #DEE2E6;background:#fff;border-radius:8px;text-align:center;font-size:13px;color:#495057;cursor:pointer;font-weight:500;transition:all 0.15s;user-select:none;}
+  .pill:active{transform:scale(0.97);}
+  .pill.sel-blue{border:2px solid #084298;background:#E6F1FB;color:#0C447C;}
+  .pill.sel-green{border:2px solid #0F5132;background:#D1E7DD;color:#0A3622;}
+  .pill.sel-red{border:2px solid #842029;background:#F8D7DA;color:#58151C;}
+  .pill.sel-amber{border:2px solid #664D03;background:#FFF3CD;color:#3D2E00;}
+  .gps-card{padding:13px 14px;border-radius:10px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start;border:1px solid transparent;}
+  .gps-card.checking{background:#E7F1FF;color:#084298;border-color:#B6D4FE;}
+  .gps-card.ok{background:#D1E7DD;color:#0F5132;border-color:#A3CFBB;}
+  .gps-card.warn{background:#FFF3CD;color:#664D03;border-color:#FFE69C;}
+  .gps-card.err{background:#F8D7DA;color:#842029;border-color:#F1AEB5;}
+  .gps-icon{font-size:24px;flex-shrink:0;line-height:1;}
+  .gps-body{flex:1;font-size:13.5px;line-height:1.4;}
+  .gps-body strong{font-weight:600;display:block;margin-bottom:2px;}
+  .gps-detail{font-size:11.5px;opacity:0.85;}
+  .info-box{background:#E7F1FF;padding:11px 13px;border-left:3px solid #0D6EFD;border-radius:0 8px 8px 0;font-size:12.5px;color:#0C447C;line-height:1.5;margin-bottom:14px;}
+  .info-box svg{width:14px;height:14px;stroke:#0D6EFD;display:inline-block;vertical-align:-2px;margin-right:4px;}
+  .photo-zone{border:2px dashed #ADB5BD;border-radius:10px;padding:24px 12px;text-align:center;background:#F8F9FA;cursor:pointer;}
+  .photo-zone.has-photo{padding:6px;border-style:solid;border-color:#0F5132;background:#fff;}
+  .photo-zone input[type="file"]{display:none;}
+  .photo-zone .pz-icon{font-size:36px;color:#6C757D;margin-bottom:4px;}
+  .photo-zone .pz-text{font-size:14px;color:#212529;font-weight:500;}
+  .photo-zone .pz-sub{font-size:11.5px;color:#6C757D;margin-top:2px;}
+  .photo-zone img{max-width:100%;max-height:220px;border-radius:6px;display:block;margin:0 auto;}
+  .photo-zone .remove-btn{margin-top:8px;padding:6px 14px;font-size:12px;background:#DC3545;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:500;}
+  .summary-card{background:#F8F9FA;border:1px solid #DEE2E6;border-radius:10px;padding:14px;margin-top:16px;}
+  .summary-card .sc-title{font-size:11px;color:#6C757D;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;font-weight:600;}
+  .summary-card table{width:100%;font-size:13px;}
+  .summary-card td{padding:4px 0;}
+  .summary-card td:first-child{color:#6C757D;}
+  .summary-card td:last-child{text-align:right;font-weight:500;color:#212529;}
+  .nav-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #DEE2E6;padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:20;}
+  .nav-row{display:flex;gap:8px;max-width:520px;margin:0 auto;}
+  .btn{flex:1;padding:14px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #6C757D;background:transparent;color:#212529;cursor:pointer;font-family:inherit;transition:all 0.15s;}
+  .btn:active{transform:scale(0.98);}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .btn-primary{flex:2;background:#084298;border-color:#084298;color:#fff;}
+  .btn-success{background:#0F5132;border-color:#0F5132;color:#fff;}
+  .err-msg{color:#DC3545;font-size:12px;margin-top:4px;display:none;}
+  .field.invalid input,.field.invalid textarea{border-color:#DC3545;background:#FFF5F5;}
+  .field.invalid .err-msg{display:block;}
+  .success-screen{text-align:center;padding:50px 24px;}
+  .success-screen .check{width:80px;height:80px;background:#D1E7DD;color:#0F5132;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:42px;}
+  .success-screen h2{margin:0 0 8px;font-size:22px;color:#0F5132;font-weight:600;}
+  .success-screen p{color:#495057;font-size:14px;line-height:1.5;}
+  .folio-box{display:inline-block;margin:18px 0;padding:10px 18px;background:#F8F9FA;border:1px dashed #ADB5BD;border-radius:8px;font-family:"SFMono-Regular",Menlo,monospace;font-size:13px;color:#495057;}
+  .denied-screen{text-align:center;padding:40px 24px;}
+  .denied-screen .x{width:80px;height:80px;background:#F8D7DA;color:#842029;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:42px;}
+  .denied-screen h2{margin:0 0 8px;font-size:20px;color:#842029;font-weight:600;}
+  .denied-screen p{color:#495057;font-size:14px;line-height:1.5;margin-bottom:4px;}
+  .denied-screen button{margin-top:18px;padding:11px 24px;background:#0D6EFD;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;}
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(13,110,253,0.25);border-top-color:#0D6EFD;border-radius:50%;animation:spin 0.7s linear infinite;}
+  .spinner-white{border-color:rgba(255,255,255,0.3);border-top-color:#fff;vertical-align:middle;margin-right:8px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .obs-extra{margin-top:8px;animation:slideDown 0.25s ease-out;}
+  @keyframes slideDown{from{opacity:0;max-height:0;}to{opacity:1;max-height:200px;}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <div class="hdr">
+    <div class="hdr-row">
+      <div class="hdr-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <h1>Supervisión en Sitio</h1>
+        <div class="sub" id="hdrSub">Sistema corporativo IMSS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="unit-banner" id="unitBanner" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <div class="ub-body">
+      <div class="ub-name" id="ubName"></div>
+      <div id="ubMeta"></div>
+    </div>
+  </div>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="body" id="body"></div>
+
+</div>
+
+<div class="nav-bar" id="navBar" style="display:none;">
+  <div class="nav-row" id="navRow"></div>
+</div>
+
+<script>
+"use strict";
+
+const CONFIG = {
+  RADIO_METROS: 100,
+  MAX_FOTO_KB: 700,
+
+  GAS_ENDPOINT: "https://script.google.com/macros/s/AKfycbx4iYV6s9ZmBX6FE3gEAh1_d7wuhJdJmx49NQCoT1iY4RJVtzSs6XkTnwT7JUcJXQyh/exec",
+
+  EMAIL_DESTINO: "supervision@miempresa.com",
+  WHATSAPP_NUMERO: "+5215512345678"
+};
+
+const TOTAL_STEPS = 6;
+
+const STATE = {
+  step: 0,
+  unidad: null,
+  gps: null,
+  gpsState: "checking",
+  gpsDist: null,
+  gpsAcc: null,
+  gpsWatchId: null,
+  fotoCajuela1: null,
+  fotoCajuela2: null,
+  data: {},
+  folio: null,
+  enviando: false
+};
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function decodeUnit() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const u = params.get("u");
+    if (u) {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(u)))));
+      if (decoded && decoded.id && typeof decoded.lat === "number") return decoded;
+    }
+    const id = params.get("id");
+    const lat = parseFloat(params.get("lat"));
+    const lon = parseFloat(params.get("lon"));
+    if (id && !isNaN(lat) && !isNaN(lon)) {
+      return {
+        id: id,
+        nombre: params.get("nombre") || id,
+        coordinacion: params.get("coord") || params.get("coordinacion") || "—",
+        empresa: params.get("empresa") || "—",
+        lat: lat,
+        lon: lon
+      };
+    }
+  } catch (e) { console.error("decodeUnit:", e); }
+  return null;
+}
+
+function generarFolio(unitId) {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2,"0");
+  const stamp = d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+  const rand = Math.random().toString(36).substring(2,5).toUpperCase();
+  return "SUP-" + unitId + "-" + stamp + "-" + rand;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function $(id) { return document.getElementById(id); }
+
+function init() {
+  const unit = decodeUnit();
+  if (!unit) {
+    showError("Código QR no válido o expirado", "Solicita al administrador un código QR válido para esta unidad.");
+    return;
+  }
+  STATE.unidad = unit;
+  STATE.folio = generarFolio(unit.id);
+
+  $("hdrSub").textContent = (unit.coordinacion || "") + " · Sistema corporativo";
+  $("ubName").textContent = unit.id + " · " + (unit.nombre || "");
+  $("ubMeta").textContent = (unit.coordinacion || "") + (unit.empresa ? " · " + unit.empresa : "") + " · auto-detectado por QR";
+  $("unitBanner").style.display = "flex";
+  $("navBar").style.display = "block";
+
+  startGps();
+  render();
+}
+
+function showError(title, detail) {
+  $("body").innerHTML =
+    '<div class="denied-screen">' +
+    '<div class="x" style="background:#FFF3CD;color:#664D03;">!</div>' +
+    '<h2 style="color:#664D03;">' + escapeHtml(title) + '</h2>' +
+    '<p>' + escapeHtml(detail) + '</p>' +
+    '</div>';
+}
+
+function startGps() {
+  if (!navigator.geolocation) {
+    STATE.gpsState = "err";
+    return;
+  }
+  STATE.gpsWatchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      STATE.gps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      STATE.gpsDist = Math.round(haversine(STATE.unidad.lat, STATE.unidad.lon, pos.coords.latitude, pos.coords.longitude));
+      STATE.gpsAcc = Math.round(pos.coords.accuracy || 0);
+      if (STATE.gpsDist <= CONFIG.RADIO_METROS) STATE.gpsState = "ok";
+      else if (STATE.gpsDist <= 300) STATE.gpsState = "warn";
+      else STATE.gpsState = "err";
+      if (STATE.step === 1) render();
+    },
+    (err) => {
+      STATE.gpsState = "err";
+      STATE.gpsErrMsg = err.code === 1 ? "Permiso de ubicación denegado" : err.code === 2 ? "GPS no disponible" : "Tiempo de espera agotado";
+      if (STATE.step === 1) render();
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function renderProgress() {
+  let html = "";
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    let cls = "pb";
+    if (i < STATE.step) cls += " done";
+    else if (i === STATE.step) cls += " active";
+    html += '<div class="' + cls + '"></div>';
+  }
+  $("progressBar").innerHTML = html;
+}
+
+function pillsHtml(name, opts) {
+  const cls = opts.length === 3 ? "pills three" : (opts.length === 4 ? "pills four" : "pills");
+  return '<div class="' + cls + '">' + opts.map(o => {
+    let pcls = "pill";
+    if (STATE.data[name] === o.v) pcls += " " + (o.color || "sel-blue");
+    return '<div class="' + pcls + '" onclick="pick(\'' + name + '\',\'' + o.v + '\')">' + escapeHtml(o.t) + '</div>';
+  }).join("") + '</div>';
+}
+
+function step0() {
+  return '' +
+    '<div class="step-num">Paso 1 de 6 · Identificación</div>' +
+    '<div class="step-title">Datos del supervisor</div>' +
+    '<div class="info-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Captura tus datos personales y los del vehículo asignado para este turno.</div>' +
+    '<div class="field"><label class="q">Nombre completo <span class="req">*</span></label><input type="text" id="f_nombre" value="' + escapeHtml(STATE.data.nombre||"") + '" placeholder="Juan Pérez García" autocomplete="name"><div class="err-msg">Captura el nombre.</div></div>' +
+    '<div class="field"><label class="q">Empresa <span class="req">*</span></label>' + pillsHtml("empresa",[{v:"HIVICO",t:"HIVICO"},{v:"FIREWALL",t:"FIREWALL"},{v:"Otra",t:"Otra"}]) + '<div class="err-msg">Selecciona empresa.</div></div>' +
+    '<div class="field"><label class="q">Coordinación a la que perteneces <span class="req">*</span></label><input type="text" id="f_coordsup" value="' + escapeHtml(STATE.data.coordsup||"") + '" placeholder="Ej. CDMX, Colima, Puebla"><div class="err-msg">Captura la coordinación.</div></div>' +
+    '<div class="field"><label class="q">Vehículo asignado <span class="req">*</span></label><input type="text" id="f_vehic" value="' + escapeHtml(STATE.data.vehic||"") + '" placeholder="Marca, modelo, color"><div class="err-msg">Captura el vehículo.</div></div>' +
+    '<div class="field"><label class="q">Número de placas <span class="req">*</span></label><input type="text" id="f_placas" value="' + escapeHtml(STATE.data.placas||"") + '" placeholder="ABC-123-A" style="text-transform:uppercase;"><div class="err-msg">Captura las placas.</div></div>';
+}
+
+function step1() {
+  let ico, lbl, det;
+  if (STATE.gpsState === "checking") {
+    ico = '<span class="spinner"></span>';
+    lbl = "Detectando ubicación...";
+    det = "Permite el acceso al GPS cuando se solicite";
+  } else if (STATE.gpsState === "ok") {
+    ico = "✓";
+    lbl = "Dentro del rango (" + STATE.gpsDist + " m)";
+    det = "Precisión ±" + STATE.gpsAcc + " m · Cumple radio de " + CONFIG.RADIO_METROS + " m";
+  } else if (STATE.gpsState === "warn") {
+    ico = "⚠";
+    lbl = "Cerca del rango (" + STATE.gpsDist + " m)";
+    det = "Acércate más a la unidad · Precisión ±" + STATE.gpsAcc + " m";
+  } else {
+    ico = "✕";
+    lbl = STATE.gpsDist ? "Muy lejos (" + STATE.gpsDist + " m de la unidad)" : (STATE.gpsErrMsg || "GPS no disponible");
+    det = STATE.gpsDist ? "Acércate a menos de " + CONFIG.RADIO_METROS + " m · Precisión ±" + STATE.gpsAcc + " m" : "Verifica que el GPS esté activado en tu dispositivo";
+  }
+  return '' +
+    '<div class="step-num">Paso 2 de 6 · Ubicación GPS</div>' +
+    '<div class="step-title">Validación de presencia en sitio</div>' +
+    '<div class="gps-card ' + STATE.gpsState + '"><span class="gps-icon">' + ico + '</span><div class="gps-body"><strong>' + lbl + '</strong><div class="gps-detail">' + det + '</div></div></div>' +
+    '<div class="info-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>El sistema calcula tu distancia con la fórmula Haversine. Solo puedes continuar si estás a menos de ' + CONFIG.RADIO_METROS + ' m de las coordenadas registradas de la unidad.</div>' +
+    '<div style="font-size:12px;color:#495057;line-height:1.6;margin-top:14px;padding:10px 12px;background:#F8F9FA;border-radius:8px;">' +
+    '<strong style="color:#212529;">Coordenadas registradas:</strong><br>' + STATE.unidad.lat.toFixed(6) + ", " + STATE.unidad.lon.toFixed(6) +
+    (STATE.gps ? '<br><br><strong style="color:#212529;">Tu ubicación actual:</strong><br>' + STATE.gps.lat.toFixed(6) + ", " + STATE.gps.lon.toFixed(6) : "") +
+    '</div>';
+}
+
+function step2() {
+  return '' +
+    '<div class="step-num">Paso 3 de 6 · Verificación operativa</div>' +
+    '<div class="step-title">Estado del servicio en sitio</div>' +
+    '<div class="field"><label class="q">Plantilla completa <span class="req">*</span></label>' + pillsHtml("plantilla",[{v:"si",t:"Sí",color:"sel-green"},{v:"no",t:"No",color:"sel-red"}]) + '</div>' +
+    (STATE.data.plantilla === "no" ? '<div class="field obs-extra"><label class="q">Observación de plantilla incompleta</label><textarea id="f_plantilla_obs" placeholder="Puestos faltantes, motivo, acción tomada">' + escapeHtml(STATE.data.plantilla_obs||"") + '</textarea></div>' : "") +
+    '<div class="field"><label class="q">Uniforme y equipo completo <span class="req">*</span></label>' + pillsHtml("uniforme",[{v:"si",t:"Sí",color:"sel-green"},{v:"no",t:"No",color:"sel-red"}]) + '</div>' +
+    (STATE.data.uniforme === "no" ? '<div class="field obs-extra"><label class="q">Detalle de faltantes</label><textarea id="f_uniforme_obs" placeholder="Qué piezas o equipo faltan y a qué elementos">' + escapeHtml(STATE.data.uniforme_obs||"") + '</textarea></div>' : "") +
+    '<div class="field"><label class="q">Pliego de consignas en los puestos <span class="req">*</span></label>' + pillsHtml("consignas",[{v:"si",t:"Sí",color:"sel-green"},{v:"parcial",t:"Parcial",color:"sel-amber"},{v:"no",t:"No",color:"sel-red"}]) + '</div>' +
+    '<div class="field"><label class="q">Partes de novedades <span class="req">*</span></label>' + pillsHtml("novedades",[{v:"si",t:"Sí",color:"sel-green"},{v:"parcial",t:"Parcial",color:"sel-amber"},{v:"no",t:"No",color:"sel-red"}]) + '</div>' +
+    '<div class="field"><label class="q">Novedades relevantes del turno</label><textarea id="f_novedades_obs" placeholder="Hallazgos, incidentes, comentarios del turno">' + escapeHtml(STATE.data.novedades_obs||"") + '</textarea></div>' +
+    '<div class="field"><label class="q">Bitácoras de control de accesos <span class="req">*</span></label>' + pillsHtml("bitacoras",[{v:"si",t:"Sí",color:"sel-green"},{v:"parcial",t:"Parcial",color:"sel-amber"},{v:"no",t:"No",color:"sel-red"}]) + '</div>';
+}
+
+function step3() {
+  const f = STATE.fotoCajuela1;
+  return '' +
+    '<div class="step-num">Paso 4 de 6 · Revisión vehicular</div>' +
+    '<div class="step-title">Cajuela del vehículo (entrada)</div>' +
+    '<div class="field"><label class="q">Revisión al ingresar a la unidad <span class="req">*</span></label>' + pillsHtml("revcajuela1",[{v:"si",t:"Realizada",color:"sel-green"},{v:"no",t:"No realizada",color:"sel-red"}]) + '</div>' +
+    '<div class="field"><label class="q">Evidencia fotográfica de cajuela <span class="req">*</span></label>' +
+    '<label class="photo-zone' + (f ? " has-photo" : "") + '" id="photoZone1">' +
+    '<input type="file" accept="image/*" capture="environment" id="fotoInput1" onchange="onPhoto(event,\'fotoCajuela1\')">' +
+    (f ?
+      '<img src="' + f + '" alt="Evidencia"><button type="button" class="remove-btn" onclick="event.preventDefault();event.stopPropagation();rmPhoto(\'fotoCajuela1\')">Cambiar foto</button>'
+      :
+      '<div class="pz-icon">📷</div><div class="pz-text">Tomar fotografía</div><div class="pz-sub">Cámara trasera · interior de la cajuela</div>'
+    ) +
+    '</label></div>';
+}
+
+function step4() {
+  const showFoto2 = STATE.data.revcajuela2 === "si";
+  const f = STATE.fotoCajuela2;
+  return '' +
+    '<div class="step-num">Paso 5 de 6 · Registros especiales IMSS</div>' +
+    '<div class="step-title">Controles del servicio</div>' +
+    '<div class="field"><label class="q">Salida de menores (Gineco/Obstetricia) <span class="req">*</span></label>' + pillsHtml("menores",[{v:"si",t:"Sí",color:"sel-green"},{v:"parcial",t:"Parcial",color:"sel-amber"},{v:"no",t:"No",color:"sel-red"},{v:"na",t:"No aplica",color:"sel-blue"}]) + '</div>' +
+    '<div class="field"><label class="q">Observación de menores</label><textarea id="f_menores_obs" placeholder="Folios revisados, anomalías o incidencias">' + escapeHtml(STATE.data.menores_obs||"") + '</textarea></div>' +
+    '<div class="field"><label class="q">Recorrido por los puestos de servicio <span class="req">*</span></label>' + pillsHtml("recorrido",[{v:"si",t:"Realizado",color:"sel-green"},{v:"no",t:"No realizado",color:"sel-red"}]) + '</div>' +
+    '<div class="field"><label class="q">Segunda revisión de cajuela (recorrido) <span class="req">*</span></label>' + pillsHtml("revcajuela2",[{v:"si",t:"Realizada",color:"sel-green"},{v:"no",t:"No realizada",color:"sel-red"}]) + '</div>' +
+    (showFoto2 ? '<div class="field obs-extra"><label class="q">Evidencia fotográfica (recorrido)</label>' +
+      '<label class="photo-zone' + (f ? " has-photo" : "") + '">' +
+      '<input type="file" accept="image/*" capture="environment" onchange="onPhoto(event,\'fotoCajuela2\')">' +
+      (f ?
+        '<img src="' + f + '" alt="Evidencia"><button type="button" class="remove-btn" onclick="event.preventDefault();event.stopPropagation();rmPhoto(\'fotoCajuela2\')">Cambiar foto</button>'
+        :
+        '<div class="pz-icon">📷</div><div class="pz-text">Tomar fotografía</div><div class="pz-sub">Recomendado · cajuela del recorrido</div>'
+      ) +
+      '</label></div>' : "");
+}
+
+function step5() {
+  const cumple = STATE.gpsState === "ok";
+  return '' +
+    '<div class="step-num">Paso 6 de 6 · Cierre</div>' +
+    '<div class="step-title">Observaciones y envío</div>' +
+    '<div class="info-box"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Revisa el resumen del reporte antes de enviar. Una vez enviado quedará registrado con folio único y no podrá editarse.</div>' +
+    '<div class="field"><label class="q">Observaciones generales del turno</label><textarea id="f_obs" placeholder="Incidencias, hallazgos, acuerdos relevantes" style="min-height:90px;">' + escapeHtml(STATE.data.obs||"") + '</textarea></div>' +
+    '<div class="summary-card">' +
+    '<div class="sc-title">Resumen del reporte</div>' +
+    '<table>' +
+    '<tr><td>Folio</td><td style="font-family:monospace;font-size:11px;">' + STATE.folio + '</td></tr>' +
+    '<tr><td>Supervisor</td><td>' + escapeHtml(STATE.data.nombre||"—") + '</td></tr>' +
+    '<tr><td>Empresa</td><td>' + escapeHtml(STATE.data.empresa||"—") + '</td></tr>' +
+    '<tr><td>Vehículo / Placas</td><td style="font-family:monospace;">' + escapeHtml(STATE.data.placas||"—") + '</td></tr>' +
+    '<tr><td>Distancia GPS</td><td>' + (STATE.gpsDist != null ? STATE.gpsDist + " m" : "—") + '</td></tr>' +
+    '<tr><td>Cumple ubicación</td><td style="color:' + (cumple ? "#0F5132" : "#842029") + ';">' + (cumple ? "✓ SÍ" : "✕ NO") + '</td></tr>' +
+    '</table></div>';
+}
+
+function readInputs() {
+  const ids = { f_nombre:"nombre", f_coordsup:"coordsup", f_vehic:"vehic", f_placas:"placas", f_plantilla_obs:"plantilla_obs", f_uniforme_obs:"uniforme_obs", f_novedades_obs:"novedades_obs", f_menores_obs:"menores_obs", f_obs:"obs" };
+  Object.keys(ids).forEach(k => { const e = $(k); if (e) STATE.data[ids[k]] = e.value; });
+}
+
+function markInvalid(ids) {
+  document.querySelectorAll(".field.invalid").forEach(f => f.classList.remove("invalid"));
+  ids.forEach(id => { const e = $(id); if (e) e.closest(".field").classList.add("invalid"); });
+}
+
+function validate(step) {
+  readInputs();
+  if (step === 0) {
+    const required = ["f_nombre","f_coordsup","f_vehic","f_placas"];
+    const missing = required.filter(id => !($(id) && $(id).value.trim()));
+    if (missing.length || !STATE.data.empresa) {
+      markInvalid(missing);
+      return false;
+    }
+    return true;
+  }
+  if (step === 1) {
+    return STATE.gpsState === "ok" || STATE.gpsState === "warn";
+  }
+  if (step === 2) {
+    return STATE.data.plantilla && STATE.data.uniforme && STATE.data.consignas && STATE.data.novedades && STATE.data.bitacoras;
+  }
+  if (step === 3) {
+    return STATE.data.revcajuela1 && STATE.fotoCajuela1;
+  }
+  if (step === 4) {
+    return STATE.data.menores && STATE.data.recorrido && STATE.data.revcajuela2;
+  }
+  return true;
+}
+
+window.pick = function(name, val) { STATE.data[name] = val; render(); };
+window.onPhoto = async function(ev, key) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const compressed = await compressImage(file, 1280, 0.72);
+    STATE[key] = compressed;
+    render();
+  } catch (e) {
+    alert("No se pudo procesar la imagen. Intenta de nuevo.");
+  }
+};
+window.rmPhoto = function(key) { STATE[key] = null; render(); };
+
+function compressImage(file, maxDim, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        let q = quality;
+        let data = canvas.toDataURL("image/jpeg", q);
+        while (data.length > CONFIG.MAX_FOTO_KB * 1024 && q > 0.35) {
+          q -= 0.07;
+          data = canvas.toDataURL("image/jpeg", q);
+        }
+        resolve(data);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function buildReportObject() {
+  return {
+    folio: STATE.folio,
+    timestamp: new Date().toISOString(),
+    unidad_id: STATE.unidad.id,
+    unidad_nombre: STATE.unidad.nombre,
+    unidad_coordinacion: STATE.unidad.coordinacion,
+    unidad_empresa: STATE.unidad.empresa,
+    unidad_lat: STATE.unidad.lat,
+    unidad_lon: STATE.unidad.lon,
+    gps_lat: STATE.gps ? STATE.gps.lat : null,
+    gps_lon: STATE.gps ? STATE.gps.lon : null,
+    distancia_m: STATE.gpsDist,
+    precision_m: STATE.gpsAcc,
+    cumple_ubicacion: STATE.gpsState === "ok" ? "SI" : "NO",
+    supervisor_nombre: STATE.data.nombre || "",
+    supervisor_empresa: STATE.data.empresa || "",
+    coordinacion_supervisor: STATE.data.coordsup || "",
+    vehiculo: STATE.data.vehic || "",
+    placas: STATE.data.placas || "",
+    plantilla: STATE.data.plantilla || "",
+    plantilla_obs: STATE.data.plantilla_obs || "",
+    uniforme: STATE.data.uniforme || "",
+    uniforme_obs: STATE.data.uniforme_obs || "",
+    consignas: STATE.data.consignas || "",
+    novedades: STATE.data.novedades || "",
+    novedades_obs: STATE.data.novedades_obs || "",
+    bitacoras: STATE.data.bitacoras || "",
+    revcajuela1: STATE.data.revcajuela1 || "",
+    menores: STATE.data.menores || "",
+    menores_obs: STATE.data.menores_obs || "",
+    recorrido: STATE.data.recorrido || "",
+    revcajuela2: STATE.data.revcajuela2 || "",
+    observaciones: STATE.data.obs || "",
+    foto_cajuela_1: STATE.fotoCajuela1 || "",
+    foto_cajuela_2: STATE.fotoCajuela2 || ""
+  };
+}
+
+async function enviarReporte() {
+  if (STATE.enviando) return;
+  STATE.enviando = true;
+  render();
+
+  const reporte = buildReportObject();
+
+  if (CONFIG.GAS_ENDPOINT && CONFIG.GAS_ENDPOINT.startsWith("http")) {
+    try {
+      await fetch(CONFIG.GAS_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(reporte)
+      });
+      try { localStorage.setItem("supreg_" + reporte.folio, JSON.stringify({...reporte, foto_cajuela_1:"", foto_cajuela_2:""})); } catch(e){}
+      showSuccess(reporte, "cloud");
+    } catch (e) {
+      console.error("Error enviando a GAS:", e);
+      guardarLocalYOfrecerEnvio(reporte);
+    }
+  } else {
+    guardarLocalYOfrecerEnvio(reporte);
+  }
+
+  if (STATE.gpsWatchId) navigator.geolocation.clearWatch(STATE.gpsWatchId);
+}
+
+function guardarLocalYOfrecerEnvio(reporte) {
+  try {
+    const compact = {...reporte, foto_cajuela_1: reporte.foto_cajuela_1 ? "[foto adjunta]" : "", foto_cajuela_2: reporte.foto_cajuela_2 ? "[foto adjunta]" : ""};
+    localStorage.setItem("supreg_" + reporte.folio, JSON.stringify(compact));
+    const idx = JSON.parse(localStorage.getItem("supreg_index") || "[]");
+    if (!idx.includes(reporte.folio)) idx.push(reporte.folio);
+    localStorage.setItem("supreg_index", JSON.stringify(idx));
+  } catch(e) { console.error("LocalStorage falló:", e); }
+  showSuccess(reporte, "local");
+}
+
+function buildEmailBody(reporte) {
+  let body = "REPORTE DE SUPERVISIÓN EN SITIO · IMSS%0D%0A";
+  body += "═══════════════════════════════════════%0D%0A%0D%0A";
+  body += "Folio: " + reporte.folio + "%0D%0A";
+  body += "Fecha: " + new Date(reporte.timestamp).toLocaleString("es-MX") + "%0D%0A%0D%0A";
+  body += "── UNIDAD ──%0D%0A";
+  body += "ID: " + reporte.unidad_id + "%0D%0A";
+  body += "Nombre: " + reporte.unidad_nombre + "%0D%0A";
+  body += "Coordinación: " + reporte.unidad_coordinacion + "%0D%0A%0D%0A";
+  body += "── UBICACIÓN GPS ──%0D%0A";
+  body += "Coord. unidad: " + reporte.unidad_lat + ", " + reporte.unidad_lon + "%0D%0A";
+  body += "Coord. supervisor: " + reporte.gps_lat + ", " + reporte.gps_lon + "%0D%0A";
+  body += "Distancia: " + reporte.distancia_m + " m%0D%0A";
+  body += "Cumple ubicación: " + reporte.cumple_ubicacion + "%0D%0A%0D%0A";
+  body += "── SUPERVISOR ──%0D%0A";
+  body += "Nombre: " + reporte.supervisor_nombre + "%0D%0A";
+  body += "Empresa: " + reporte.supervisor_empresa + "%0D%0A";
+  body += "Coordinación: " + reporte.coordinacion_supervisor + "%0D%0A";
+  body += "Vehículo: " + reporte.vehiculo + "%0D%0A";
+  body += "Placas: " + reporte.placas + "%0D%0A%0D%0A";
+  body += "── VERIFICACIÓN ──%0D%0A";
+  body += "Plantilla: " + reporte.plantilla + "%0D%0A";
+  body += "Uniforme: " + reporte.uniforme + "%0D%0A";
+  body += "Consignas: " + reporte.consignas + "%0D%0A";
+  body += "Novedades: " + reporte.novedades + "%0D%0A";
+  body += "Bitácoras: " + reporte.bitacoras + "%0D%0A";
+  body += "Rev. cajuela 1: " + reporte.revcajuela1 + "%0D%0A";
+  body += "Salida menores: " + reporte.menores + "%0D%0A";
+  body += "Recorrido: " + reporte.recorrido + "%0D%0A";
+  body += "Rev. cajuela 2: " + reporte.revcajuela2 + "%0D%0A%0D%0A";
+  if (reporte.observaciones) body += "── OBSERVACIONES ──%0D%0A" + reporte.observaciones.replace(/\n/g,"%0D%0A") + "%0D%0A%0D%0A";
+  body += "═══════════════════════════════════════%0D%0A";
+  body += "Mapa: https://maps.google.com/?q=" + reporte.gps_lat + "," + reporte.gps_lon;
+  return body;
+}
+
+function showSuccess(reporte, mode) {
+  $("navBar").style.display = "none";
+  const emailSubject = encodeURIComponent("Supervisión " + reporte.folio + " · " + reporte.unidad_id);
+  const emailBody = buildEmailBody(reporte);
+  const emailLink = "mailto:" + CONFIG.EMAIL_DESTINO + "?subject=" + emailSubject + "&body=" + emailBody;
+
+  const waText = encodeURIComponent("*Supervisión " + reporte.folio + "*%0A%0A" + reporte.unidad_nombre + " · " + reporte.unidad_coordinacion + "%0AGPS: " + reporte.distancia_m + " m (" + reporte.cumple_ubicacion + ")%0ASupervisor: " + reporte.supervisor_nombre + "%0APlacas: " + reporte.placas);
+  const waNumero = CONFIG.WHATSAPP_NUMERO.replace(/[^0-9]/g,"");
+  const waLink = "https://wa.me/" + waNumero + "?text=" + waText;
+
+  const modoTxt = mode === "cloud"
+    ? '<p style="color:#0F5132;font-size:12px;margin-top:8px;">✓ Enviado al servidor central</p>'
+    : '<p style="color:#664D03;font-size:12px;margin-top:8px;">⚠ Guardado localmente · envía por email o WhatsApp para asegurar respaldo</p>';
+
+  $("body").innerHTML =
+    '<div class="success-screen">' +
+    '<div class="check">✓</div>' +
+    '<h2>Reporte enviado</h2>' +
+    '<p>Tu reporte de supervisión fue almacenado con sello GPS y fecha-hora.</p>' +
+    modoTxt +
+    '<div class="folio-box">' + escapeHtml(reporte.folio) + '</div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;">' +
+    '<a href="' + emailLink + '" style="text-decoration:none;"><button style="padding:11px 18px;background:#0D6EFD;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">📧 Enviar por email</button></a>' +
+    '<a href="' + waLink + '" target="_blank" style="text-decoration:none;"><button style="padding:11px 18px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">💬 WhatsApp</button></a>' +
+    '</div>' +
+    '<p style="margin-top:24px;font-size:11.5px;color:#6C757D;">Puedes cerrar esta ventana.</p>' +
+    '</div>';
+}
+
+function render() {
+  if (STATE.step >= TOTAL_STEPS) return;
+  const fns = [step0, step1, step2, step3, step4, step5];
+  $("body").innerHTML = fns[STATE.step]();
+  renderProgress();
+  renderNav();
+  window.scrollTo(0, 0);
+}
+
+function renderNav() {
+  const isLast = STATE.step === TOTAL_STEPS - 1;
+  const valid = validate(STATE.step);
+  let html = "";
+  if (STATE.step > 0) html += '<button class="btn" onclick="goBack()">← Anterior</button>';
+  if (isLast) {
+    if (STATE.enviando) {
+      html += '<button class="btn btn-primary btn-success" disabled><span class="spinner-white spinner"></span>Enviando...</button>';
+    } else {
+      html += '<button class="btn btn-primary btn-success" ' + (valid ? '' : 'disabled') + ' onclick="enviarReporte()">Enviar reporte</button>';
+    }
+  } else {
+    html += '<button class="btn btn-primary" ' + (valid ? '' : 'disabled') + ' onclick="goNext()">Siguiente →</button>';
+  }
+  $("navRow").innerHTML = html;
+}
+
+window.goNext = function() { readInputs(); if (validate(STATE.step)) { STATE.step++; render(); } };
+window.goBack = function() { readInputs(); STATE.step--; render(); };
+window.enviarReporte = enviarReporte;
+
+init();
+</script>
+</body>
+</html>
